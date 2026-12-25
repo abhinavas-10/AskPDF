@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AskPDF · Document chat</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong><span>✳︎</span> AskPDF</strong><small id="mode">Connecting…</small>
+    </header>
+    <main>
+      <section id="home">
+        <svg width="160" height="122" viewBox="0 0 160 122" aria-hidden="true">
+          <g stroke="#272623" stroke-width="2" stroke-linejoin="round">
+            <rect
+              x="44"
+              y="21"
+              width="68"
+              height="91"
+              rx="7"
+              fill="#ffc966"
+              transform="rotate(-15 78 67)"
+            />
+            <rect
+              x="55"
+              y="17"
+              width="68"
+              height="91"
+              rx="7"
+              fill="#ff7856"
+              transform="rotate(13 89 62)"
+            />
+            <path
+              fill="#fffef8"
+              d="M52 101 Q46 101 46 95V17Q46 11 52 11H96L115 30V95Q115 101 109 101Z"
+            />
+            <path d="M96 11V30H115M58 42H94M58 52H102M58 62H89" fill="none" />
+            <path
+              fill="#282824"
+              d="M87 70H136Q143 70 143 77V98Q143 105 136 105H103L90 115V105Q80 105 80 98V77Q80 70 87 70"
+            />
+            <path
+              d="M16 31L24 36M27 17L31 26M134 16V34M125 25H143"
+              stroke-linecap="round"
+            />
+          </g>
+          <text
+            x="92"
+            y="94"
+            fill="white"
+            font-family="Arial"
+            font-size="18"
+            font-weight="bold"
+          >
+            PDF
+          </text>
+        </svg>
+        <h1>Ask your <em>PDF.</em></h1>
+        <p>Find answers and check the exact passages behind them.</p>
+        <div id="drop">
+          <input type="file" accept=".pdf,application/pdf" id="file" hidden />
+          <button id="pick" disabled>↑ &nbsp; Choose a PDF</button>
+          <p>or drop it here · up to 20 MB</p>
+        </div>
+        <button id="sample" disabled>Try a sample document</button>
+        <p id="privacy"></p>
+      </section>
+      <section id="chat" hidden>
+        <div class="bar">
+          <b id="name"></b><button id="reset">Delete &amp; start over</button>
+        </div>
+        <div id="thread" aria-live="polite"></div>
+        <form>
+          <input
+            aria-label="Question"
+            id="question"
+            maxlength="1000"
+            required
+            placeholder="Ask a question about this PDF…"
+          /><button aria-label="Send question">↑</button>
+        </form>
+      </section>
+      <p role="status" id="status"></p>
+    </main>
+  </body>
+</html>

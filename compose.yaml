@@ -1,0 +1,30 @@
+x-base: &base
+  build: .
+  environment:
+    HOST: 0.0.0.0
+    REDIS_URL: redis://redis:6379
+    MONGO_URL: mongodb://mongo:27017/askpdf
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    CHAT_MODEL: ${CHAT_MODEL:-gemini-3.5-flash}
+    MIN_SCORE: ${MIN_SCORE:-0.7}
+  depends_on:
+    - redis
+    - mongo
+  restart: unless-stopped
+services:
+  api:
+    <<: *base
+    ports:
+      - "127.0.0.1:3000:3000"
+  worker:
+    <<: *base
+    command: ["node", "worker.js"]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+  mongo:
+    image: mongo:7
+    volumes:
+      - documents:/data/db
+volumes:
+  documents:
