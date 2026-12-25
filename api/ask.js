@@ -12,7 +12,7 @@ export default async function handler(req,res) {
   const context=rows.map(({page,text})=>({page,text}))
   if(JSON.stringify(context).length>80000) return res.status(400).json({error:'This document exceeds the AI demo limit of 80,000 characters.'})
   try {
-    const model=process.env.CHAT_MODEL||'gemini-2.5-flash'
+    const model=process.env.CHAT_MODEL||'gemini-3.8-flash'
     if(!/^[a-z0-9.-]+$/.test(model)) throw Error()
     const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
       method:'POST',
