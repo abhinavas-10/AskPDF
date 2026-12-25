@@ -74,8 +74,31 @@ document.querySelector('form').onsubmit=e=>{
  return
  }
  const words=terms(normalized)
- const matches=rows.map(row=>({...row,score:[...words].filter(w=>terms(row.text).has(w)).length/Math.max(1,words.size)})).filter(r=>r.score>=.5).sort((a,b)=>b.score-a.score).slice(0,3)
- add('article',matches.length?matches[0].text+' [p. '+matches[0].page+']':'I could not find supporting evidence in this PDF.')
+ const groups=[
+  ['skills','skill','technologies','technology','tools','languages','python','javascript','sql','react','django'],
+  ['education','degree','college','university','studied','academic','bachelor','school','cgpa'],
+  ['projects','project','built','developed','application','system','implemented'],
+  ['experience','internship','intern','work','company','employment','role'],
+  ['contact','email','phone','linkedin','github','reach'],
+  ['certifications','certification','certificates','certificate','courses']
+ ]
+ const intent=groups.find(g=>g.slice(0,4).some(t=>words.has(t)))
+ const windows=[]
+ for(const row of rows){
+ const parts=row.text.split(/\s+/)
+ for(let i=0;i<parts.length;i+=25){
+ const text=parts.slice(i,i+55).join(' ')
+ if(!text)continue
+ const tokens=terms(text)
+ const direct=[...words].filter(w=>tokens.has(w)).length
+ const related=intent?intent.filter(w=>tokens.has(w)).length:0
+ const score=direct*3+Math.min(related,5)+(intent&&tokens.has(intent[0])?4:0)
+ if(score>0)windows.push({text,page:row.page,score})
+ if(i+55>=parts.length)break
+ }
+ }
+ const matches=windows.sort((a,b)=>b.score-a.score).filter((m,i,a)=>!a.slice(0,i).some(n=>n.page===m.page && n.text.includes(m.text.slice(0,80)))).slice(0,2)
+ add('article',matches.length?matches[0].text+' [p. '+matches[0].page+']':'I could not find a matching passage. Try a specific name, skill, project or topic from the PDF.')
  for(const m of matches){
  const box=add('details','')
  const title=document.createElement('summary')
