@@ -50,3 +50,7 @@ TEST_STACK=1 REDIS_URL=redis://localhost:6379 MONGO_URL=mongodb://localhost:2701
 - Selectable text only. No OCR. Extraction is capped at 4 MiB and 700 passages. The app scans one document per question, so a vector database is unnecessary at this scale.
 - Indexes expire after about 24 hours. Queued PDF bytes expire after 30 minutes. Redis is ephemeral in Compose. A worker crash after BRPOP can lose a job. Re-upload if processing times out. Add a durable queue with leases and retries before scaling.
 - Retrieved text can contain misleading instructions. The prompt requests grounded answers and page citations, but the model can still make mistakes. Check the original evidence.
+
+## Public demo on Vercel
+
+The Vercel build serves a stateless demo using PDF.js for extraction. It accepts PDFs up to approximately 2 MB and 150 pages. Questions are matched in the browser using keyword overlap. The demo does not use Redis, MongoDB or Gemini. For the full RAG stack, use Docker Compose and configure a Gemini key as described above. PDF bytes are sent to the extraction endpoint and are not intentionally stored by the app.
