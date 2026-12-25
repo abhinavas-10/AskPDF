@@ -1,9 +1,15 @@
 const $=id=>document.getElementById(id)
-let rows=[],busy=false
+let rows=[],busy=false,gemini=false,previous=''
 $('mode').textContent='Public demo · Extracts'
 $('privacy').textContent='PDF text is processed on the server for extraction. Questions are matched in your browser. Limit 2 MB.'
 $('drop').querySelector('p').textContent='or drop it here · up to 2 MB'
-$('pick').disabled=$('sample').disabled=false
+fetch('/api/mode').then(r=>r.json()).then(mode=>{
+ gemini=mode.gemini===true
+ if(gemini){
+ $('mode').textContent='Gemini · AI answers'
+ $('privacy').textContent='PDF passages and questions are sent to Gemini for answers. Limit 2 MB and 80,000 characters.'
+ }
+}).catch(()=>{}).finally(()=>{$('pick').disabled=$('sample').disabled=false})
 function add(tag,text,cls=''){
  const el=document.createElement(tag)
  el.className=cls
@@ -50,12 +56,33 @@ $('reset').onclick=()=>location.reload()
 function terms(s){
  return new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>! /^(?:[a-z]|the|of|this|pdf|document|can|you|from|to|and|in|is|are|do|does|what|where|when|why|how|for|on|it|was|who|which|about|tell|me|an)$/.test(t)))
 }
-document.querySelector('form').onsubmit=e=>{
+document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  const q=$('question').value.trim()
  if(!q)return
  $('question').value=''
  add('article',q,'user')
+ if(gemini){
+ const out=add('article','Generating answer…')
+ $('question').disabled=true
+ try{
+ const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json','X-AskPDF':'1'},body:JSON.stringify({question:q,rows,previous})})
+ const data=await r.json()
+ if(!r.ok)throw Error(data.error||'Gemini request failed.')
+ out.textContent=data.answer
+ previous=q
+ for(const page of data.pages||[]){
+ const box=add('details','')
+ const title=document.createElement('summary')
+ title.textContent='Page '+page+' · View passage'
+ const quote=document.createElement('blockquote')
+ quote.textContent=rows.filter(r=>r.page===page).map(r=>r.text).join('\\n\\n')
+ box.append(title,quote)
+ }
+ }catch(err){out.textContent=err.message}
+ finally{$('question').disabled=false;$('question').focus()}
+ return
+ }
  const normalized=q.toLowerCase().replace(/\bwhta\b/g,'what').replace(/[?!.]+$/,'').trim()
  const overview=/^(what is this( (pdf|document|file))?|what is (this|the) (pdf|document|file) about|summari[sz]e( this( (pdf|document|file))?)?|summary|give me a (summary|overview)( of this (pdf|document|file))?|tell me about this( (pdf|document|file))?)$/.test(normalized)
  if(overview){
