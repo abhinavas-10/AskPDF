@@ -24,7 +24,7 @@ export default async function handler(req,res) {
         generationConfig:{temperature:0.1,responseMimeType:'application/json',maxOutputTokens:2048}
       })
     })
-    if(!response.ok) return res.status(502).json({error:'Gemini request failed. Check the API key, model access and quota.'})
+    if(!response.ok) return res.status(502).json({error:'Gemini request failed (HTTP '+response.status+'). Check the API key, model access and quota.'})
     const data=await response.json()
     const text=(data.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')
     const result=JSON.parse(text)
