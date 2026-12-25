@@ -31,7 +31,7 @@ async function start(file){
  $('chat').hidden=false
  $('name').textContent=file.name
  $('status').textContent=''
- add('article','Ready. Ask a question using words from the PDF.')
+ add('article','Ready. Ask what this document is about, or ask about a specific detail.')
  if(file.name==='Field guide.pdf')$('question').value='When is the planting workshop?'
  $('question').focus()
  }catch(e){$('status').textContent=e.message}
@@ -56,7 +56,24 @@ document.querySelector('form').onsubmit=e=>{
  if(!q)return
  $('question').value=''
  add('article',q,'user')
- const words=terms(q)
+ const normalized=q.toLowerCase().replace(/\bwhta\b/g,'what').replace(/[?!.]+$/,'').trim()
+ const overview=/^(what is this( (pdf|document|file))?|what is (this|the) (pdf|document|file) about|summari[sz]e( this( (pdf|document|file))?)?|summary|give me a (summary|overview)( of this (pdf|document|file))?|tell me about this( (pdf|document|file))?)$/.test(normalized)
+ if(overview){
+ const passages=rows.slice(0,3)
+ const excerpt=passages.map(r=>r.text.slice(0,450)+(r.text.length>450?'…':'')+' [p. '+r.page+']').join('\n\n')
+ add('article','Document overview from the opening passages\n\n'+excerpt)
+ for(const m of passages){
+ const box=add('details','')
+ const title=document.createElement('summary')
+ title.textContent='Page '+m.page+' · View passage'
+ const quote=document.createElement('blockquote')
+ quote.textContent=m.text
+ box.append(title,quote)
+ }
+ $('question').focus()
+ return
+ }
+ const words=terms(normalized)
  const matches=rows.map(row=>({...row,score:[...words].filter(w=>terms(row.text).has(w)).length/Math.max(1,words.size)})).filter(r=>r.score>=.5).sort((a,b)=>b.score-a.score).slice(0,3)
  add('article',matches.length?matches[0].text+' [p. '+matches[0].page+']':'I could not find supporting evidence in this PDF.')
  for(const m of matches){
